@@ -21,7 +21,7 @@ jobs:
         run: npm run build
 
       - name: Artifact upload
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: github-pages
           path: dist/shopping-cart-frontv2/browser
