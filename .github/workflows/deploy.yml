@@ -1,0 +1,39 @@
+name: Deploy static content to Pages
+
+on:
+  push:
+    branches: ["master"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup node
+        uses: actions/setup-node@v4
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build project
+        run: npm run build
+
+      - name: Artifact upload
+        uses: actions/upload-artifact@v3
+        with:
+          name: github-pages
+          path: dist/shopping-cart-frontv2/browser
+
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub
+        id: deploy
+        uses: actions/deploy-pages@v4
+
