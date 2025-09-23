@@ -21,13 +21,13 @@ jobs:
         run: npm run build
 
       - name: Eliminar symlinks del build
-        run: find ./dist/shopping_cart_frontv2 -type l -delete
+        run: find dist/shopping_cart_frontv2 -type l -delete
 
       - name: Artifact upload
         uses: actions/upload-artifact@v4
         with:
           name: github-pages
-          path: ./dist/shopping_cart_frontv2/browser
+          path: dist/shopping_cart_frontv2/browser
 
   deploy:
     needs: build
