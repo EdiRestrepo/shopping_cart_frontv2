@@ -1,5 +1,6 @@
 import { Component, effect, inject, input } from '@angular/core';
 import { ProductsDetailStateService } from '../../data/product.detail-state.service';
+import { CartStateService } from '../../../shared/data-access/cart-state.service';
 
 
 @Component({
@@ -12,6 +13,7 @@ export default class ProductDetail {
 
   productDetailState = inject(ProductsDetailStateService).state;
   id = input.required<string>();
+  cartState = inject(CartStateService).state;
 
   constructor(){
     effect(() => {
@@ -20,4 +22,8 @@ export default class ProductDetail {
     });
   }
 
+  addToCart(){
+    this.cartState.add({
+      product: this.productDetailState.product()!, quantity: 1 });
+  }
 }
