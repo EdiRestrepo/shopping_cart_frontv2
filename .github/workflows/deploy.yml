@@ -21,7 +21,7 @@ jobs:
         run: npm run build
 
       - name: Eliminar symlinks del build
-        run: find ./dist/shopping-cart-frontv2 -type l -delete
+        run: find ./dist/shopping_cart_frontv2 -type l -delete
 
       - name: Artifact upload
         uses: actions/upload-artifact@v4
