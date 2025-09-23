@@ -1,42 +1,63 @@
-name: Deploy static content to Pages
+name: Deploy Angular to GitHub Pages
 
 on:
   push:
-    branches: ["master"]
+    branches: [ "master" ]   # usa "main" si ese es tu branch
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  # 👈 RUTA EXACTA de tu build (ojo a los guiones bajos)
+  BUILD_DIR: dist/shopping_cart_frontv2/browser
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup node
+      - name: Setup Node
         uses: actions/setup-node@v4
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Build project
-        run: npm run build
-
-      - name: Eliminar symlinks del build
-        run: find dist/shopping_cart_frontv2 -type l -delete
-
-      - name: Artifact upload
-        uses: actions/upload-artifact@v4
         with:
-          name: github-pages
-          path: dist/shopping_cart_frontv2/browser
+          node-version: 18
+          cache: npm
 
-  deploy:
-    needs: build
-    permissions:
-      pages: write
-      id-token: write
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to GitHub
-        id: deploy
+      - name: Install deps
+        run: npm ci
+
+      - name: Build Angular
+        # ⚠️ Cambia <nombre-repo> por el nombre EXACTO del repo en GitHub
+        run: npm run build -- --configuration production --base-href "/shopping_cart_frontv2/"
+
+      - name: Add .nojekyll and 404.html (SPA-friendly)
+        run: |
+          touch "$BUILD_DIR/.nojekyll"
+          cp "$BUILD_DIR/index.html" "$BUILD_DIR/404.html"
+
+      # Paso opcional de diagnóstico para confirmar que subimos lo correcto
+      - name: List build output (debug)
+        run: |
+          du -sh "$BUILD_DIR"
+          find "$BUILD_DIR" -type l -ls || true
+          ls -la "$BUILD_DIR" | head -n 100
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact to Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.BUILD_DIR }}   # 👈 SOLO el directorio estático de Angular
+
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
-
