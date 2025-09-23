@@ -24,7 +24,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: github-pages
-          path: ./dist/shopping-cart-frontv2/browser
+          path: ./dist/shopping_cart_frontv2/browser
 
   deploy:
     needs: build
